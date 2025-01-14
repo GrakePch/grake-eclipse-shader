@@ -7,6 +7,7 @@ uniform sampler2D depthtex0;  // Depth map
 uniform mat4 gbufferModelViewInverse;
 uniform float viewHeight;
 uniform float viewWidth;
+uniform float alphaTestRef;
 uniform vec3 fogColor;
 uniform vec3 shadowLightPosition;      // shadow light (sun or moon) position in view space
 
@@ -22,7 +23,7 @@ void main() {
     vec4 outputColorData = pow(blockColor, vec4(GAMMA));
     vec3 outputColor = outputColorData.rgb;
     float transparency = outputColorData.a;
-    if(transparency < 0.01)
+    if(transparency < alphaTestRef)
         discard;
 
     // Light brightness

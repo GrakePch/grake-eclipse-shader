@@ -20,6 +20,7 @@ uniform vec3 cameraPosition;           // camera position in world space
 
 uniform float viewHeight;
 uniform float viewWidth;
+uniform float alphaTestRef;
 
 in vec2 texCoord;
 in vec3 foliageColor;
@@ -38,7 +39,7 @@ void main() {
     vec4 outputColorData = pow(texture(gtexture, texCoord), vec4(GAMMA));
     vec3 albedo = outputColorData.rgb * pow(foliageColor, vec3(GAMMA));
     float transparency = outputColorData.a;
-    if(transparency < 0.01)
+    if(transparency < alphaTestRef)
         discard;
 
     vec3 outputColor = lightingCalculations(albedo);
