@@ -46,3 +46,70 @@ vec3 brdf(vec3 lightDir, vec3 viewDir, float roughness, vec3 normal, vec3 albedo
 
     return BRDF;
 }
+
+mat4 mat4RotZ(float radians) {
+    return mat4(
+        cos(radians), -sin(radians), 0.0, 0.0,
+        sin(radians), cos(radians), 0.0, 0.0,
+        0.0, 0.0, 1.0, 0.0,
+        0.0, 0.0, 0.0, 1.0
+    );
+}
+
+vec3 rotateZ(vec3 v, float radians) {
+    mat3 rotationMatrix = mat3(
+        cos(radians), -sin(radians), 0.0,
+        sin(radians), cos(radians), 0.0,
+        0.0, 0.0, 1.0
+    );
+    return rotationMatrix * v;
+}
+
+// https://www.neilmendoza.com/glsl-rotation-about-an-arbitrary-axis/
+mat4 rotationMatrix(vec3 axis, float radians) {
+    axis = normalize(axis);
+    float s = sin(radians);
+    float c = cos(radians);
+    float oc = 1.0 - c;
+    
+    return mat4(oc * axis.x * axis.x + c,           oc * axis.x * axis.y - axis.z * s,  oc * axis.z * axis.x + axis.y * s,  0.0,
+                oc * axis.x * axis.y + axis.z * s,  oc * axis.y * axis.y + c,           oc * axis.y * axis.z - axis.x * s,  0.0,
+                oc * axis.z * axis.x - axis.y * s,  oc * axis.y * axis.z + axis.x * s,  oc * axis.z * axis.z + c,           0.0,
+                0.0,                                0.0,                                0.0,                                1.0);
+}
+
+float angleBetween(vec3 nv1, vec3 nv2) {
+    return acos(dot(nv1, nv2));
+}
+
+
+bool isSunAboveZero(int worldTime) {
+    return worldTime < 12786 || worldTime >= 23215;
+}
+
+vec4 getAxisEarth(float sunPathRotationDeg) { 
+    return rotationMatrix(vec3(1., 0., 0.), radians(sunPathRotationDeg)) * vec4(0., 0., 1., 0.);
+}
+
+// Get Orbit Angle of the Moon from the default angle.
+float getMoonOrbitAngle(int worldTime, int moonPhase) {
+    float dayProgress = worldTime / 24000.;
+    float moonOrbitProgress = (dayProgress + moonPhase) / 8.;
+    float moonOrbitAngle = radians(360. * (moonOrbitProgress - 1./16. + 1./64.)); // Add a small bias for aesthetic reasons: eclipse ends before sunset.
+    return moonOrbitAngle;
+}
+
+int tickMonth(int worldTime, int moonPhase) {
+    return worldTime + moonPhase * 24000;
+}
+
+int tickPassEclipse(int worldTime, int moonPhase) {
+    int now = tickMonth(worldTime, moonPhase);
+    int eclipse = 24000 * 4 + 24000 / 2 - 24000 / 8;
+    return now - eclipse;
+}
+
+vec3 projectToPlane(vec3 v, vec3 n) {
+    vec3 vPerp = dot(v, n) * n; // Componnent of v that is perpendicular to the plane defined by n.
+    return v - vPerp;
+}

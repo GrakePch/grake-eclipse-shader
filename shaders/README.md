@@ -20,8 +20,8 @@ gbuffers_line.fsh
 gbuffers_skybasic.vsh
 gbuffers_skybasic.fsh
 
-gbuffers_skytextured.vsh -> basic_vert.glsl
-gbuffers_skytextured.fsh -> basic_frag.glsl
+gbuffers_skytextured.vsh
+gbuffers_skytextured.fsh
 
 shadow.vsh -> shadow_vert.glsl
 shadow.fsh -> shadow_frag.glsl -> basic_frag.glsl
